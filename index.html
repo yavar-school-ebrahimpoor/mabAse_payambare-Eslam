@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>در مسیر نور | جبل‌النور</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #02030a;
+      font-family: Tahoma, Arial, sans-serif;
+      color: white;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    /* متن آغاز */
+    #intro {
+      position: fixed;
+      z-index: 10;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 620px);
+      text-align: center;
+      padding: 16px 20px;
+      border: 1px solid rgba(255, 215, 0, 0.35);
+      border-radius: 16px;
+      background: rgba(4, 8, 22, 0.65);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+    }
+
+    #intro h1 {
+      margin: 0 0 8px;
+      font-size: clamp(18px, 3vw, 27px);
+      color: #ffe28a;
+    }
+
+    #intro p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 2;
+      color: #f2f2f2;
+    }
+
+    /* راهنمای کنترل */
+    #guide {
+      position: fixed;
+      z-index: 10;
+      bottom: 22px;
+      right: 22px;
+      padding: 12px 16px;
+      direction: rtl;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.9;
+      background: rgba(0, 0, 0, 0.55);
+      color: #fff;
+      pointer-events: none;
+    }
+
+    /* کنترل‌های لمسی موبایل */
+    #mobile-controls {
+      position: fixed;
+      z-index: 20;
+      bottom: 24px;
+      left: 24px;
+      display: grid;
+      grid-template-columns: repeat(3, 54px);
+      grid-template-rows: repeat(2, 54px);
+      gap: 6px;
+      direction: ltr;
+    }
+
+    .move-btn {
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      border-radius: 14px;
+      background: rgba(12, 20, 45, 0.76);
+      color: #ffe28a;
+      font-size: 23px;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .move-btn:active {
+      background: rgba(188, 143, 28, 0.85);
+      transform: scale(0.94);
+    }
+
+    #forward { grid-column: 2; grid-row: 1; }
+    #left    { grid-column: 1; grid-row: 2; }
+    #back    { grid-column: 2; grid-row: 2; }
+    #right   { grid-column: 3; grid-row: 2; }
+
+    @media (min-width: 900px) {
+      #mobile-controls {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="intro">
+    <h1>شبی که آسمان به زمین نزدیک شد…</h1>
+    <p>در سکوت جبل‌النور، مسیر را به سوی غار حرا دنبال کنید.</p>
+  </div>
+
+  <div id="guide">
+    با موس، نگاهتان را بچرخانید<br>
+    با کلیدهای جهت‌نما یا W A S D حرکت کنید
+  </div>
+
+  <!-- دکمه‌های لمس برای موبایل -->
+  <div id="mobile-controls">
+    <button id="forward" class="move-btn" aria-label="حرکت به جلو">↑</button>
+    <button id="left" class="move-btn" aria-label="حرکت به چپ">←</button>
+    <button id="back" class="move-btn" aria-label="حرکت به عقب">↓</button>
+    <button id="right" class="move-btn" aria-label="حرکت به راست">→</button>
+  </div>
+
+  <script type="module">
+    import * as THREE from
+      "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
+
+    import { PointerLockControls } from
+      "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/controls/PointerLockControls.js";
+
+    // صحنه
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x02030a);
+    scene.fog = new THREE.FogExp2(0x02030a, 0.012);
+
+    // دوربین
+    const camera = new THREE.PerspectiveCamera(
+      70,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      1000
+    );
+    camera.position.set(0, 2.2, 18);
+
+    // رندر
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    document.body.appendChild(renderer.domElement);
+
+    // کنترل چرخش نگاه با موس
+    const controls = new PointerLockControls(camera, document.body);
+
+    document.body.addEventListener("click", () => {
+      controls.lock();
+    });
+
+    // نور ماه
+    const moonLight = new THREE.DirectionalLight(0xbfd8ff, 1.5);
+    moonLight.position.set(-20, 30, 10);
+    scene.add(moonLight);
+
+    // نور گرم و رازآلود در جهت غار
+    const warmLight = new THREE.PointLight(0xffc85c, 3, 45);
+    warmLight.position.set(0, 9, -30);
+    scene.add(warmLight);
+
+    // زمین سنگیِ آزمایشی
+    const groundGeometry = new THREE.PlaneGeometry(180, 180, 50, 50);
+    const positions = groundGeometry.attributes.position;
+
+    for (let i = 0; i < positions.count; i++) {
+      const x = positions.getX(i);
+      const y = positions.getY(i);
+      const height =
+        Math.sin(x * 0.12) * 0.8 +
+        Math.cos(y * 0.15) * 0.8 +
+        Math.sin((x + y) * 0.08) * 1.2;
+
+      positions.setZ(i, height);
+    }
+
+    groundGeometry.computeVertexNormals();
+
+    const groundMaterial = new THREE.MeshStandardMaterial({
+      color: 0x25212b,
+      roughness: 1,
+      metalness: 0
+    });
+
+    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
+    ground.rotation.x = -Math.PI / 2;
+    scene.add(ground);
+
+    // کوه آزمایشی: در مرحله بعد با مدل واقعی و زیبای جبل‌النور جایگزین می‌شود
+    const mountainGeometry = new THREE.ConeGeometry(22, 38, 7, 8);
+    const mountainMaterial = new THREE.MeshStandardMaterial({
+      color: 0x19141b,
+      roughness: 1
+    });
+
+    const mountain = new THREE.Mesh(mountainGeometry, mountainMaterial);
+    mountain.position.set(0, 16, -42);
+    mountain.rotation.y = 0.25;
+    scene.add(mountain);
+
+    // نشانه نورانی محل غار
+    const caveGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(1.6, 32, 32),
+      new THREE.MeshBasicMaterial({
+        color: 0xffdc75,
+        transparent: true,
+        opacity: 0.9
+      })
+    );
+    caveGlow.position.set(0, 10, -29);
+    scene.add(caveGlow);
+
+    // ستاره‌ها
+    const starsGeometry = new THREE.BufferGeometry();
+    const starPositions = [];
+
+    for (let i = 0; i < 1600; i++) {
+      const x = (Math.random() - 0.5) * 250;
+      const y = Math.random() * 100 + 8;
+      const z = (Math.random() - 0.5) * 250;
+      starPositions.push(x, y, z);
+    }
+
+    starsGeometry.setAttribute(
+      "position",
+      new THREE.Float32BufferAttribute(starPositions, 3)
+    );
+
+    const stars = new THREE.Points(
+      starsGeometry,
+      new THREE.PointsMaterial({
+        color: 0xffffff,
+        size: 0.55,
+        sizeAttenuation: true
+      })
+    );
+    scene.add(stars);
+
+    // وضعیت حرکت
+    const keys = {
+      forward: false,
+      back: false,
+      left: false,
+      right: false
+    };
+
+    const speed = 8;
+
+    function setKey(key, value) {
+      if (key === "arrowup" || key === "w") keys.forward = value;
+      if (key === "arrowdown" || key === "s") keys.back = value;
+      if (key === "arrowleft" || key === "a") keys.left = value;
+      if (key === "arrowright" || key === "d") keys.right = value;
+    }
+
+    window.addEventListener("keydown", (event) => {
+      setKey(event.key.toLowerCase(), true);
+    });
+
+    window.addEventListener("keyup", (event) => {
+      setKey(event.key.toLowerCase(), false);
+    });
+
+    // کنترل دکمه‌های موبایل
+    const mobileButtons = {
+      forward: "forward",
+      back: "back",
+      left: "left",
+      right: "right"
+    };
+
+    Object.entries(mobileButtons).forEach(([id, direction]) => {
+      const button = document.getElementById(id);
+
+      ["pointerdown", "pointerenter"].forEach((eventName) => {
+        button.addEventListener(eventName, (event) => {
+          if (eventName === "pointerenter" && event.buttons === 0) return;
+          keys[direction] = true;
+        });
+      });
+
+      ["pointerup", "pointerleave", "pointercancel"].forEach((eventName) => {
+        button.addEventListener(eventName, () => {
+          keys[direction] = false;
+        });
+      });
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const distance = speed * delta;
+
+      if (keys.forward) controls.moveForward(distance);
+      if (keys.back) controls.moveForward(-distance);
+      if (keys.left) controls.moveRight(-distance);
+      if (keys.right) controls.moveRight(distance);
+
+      // تپش ملایم نورِ محل غار
+      const pulse = 1 + Math.sin(Date.now() * 0.003) * 0.15;
+      caveGlow.scale.set(pulse, pulse, pulse);
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
