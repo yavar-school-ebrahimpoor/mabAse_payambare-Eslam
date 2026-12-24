@@ -1,361 +1,158 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>قدم‌زدن در جبل‌النور | به سوی غار حرا</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      overflow: hidden;
-      background: #060b19;
-      font-family: Tahoma, 'Segoe UI', sans-serif;
-      color: white;
-      touch-action: none;
-    }
-
-    #webgl-canvas {
-      width: 100vw;
-      height: 100vh;
-      display: block;
-    }
-
-    /* کادر متن بالا */
-    #top-bar {
-      position: fixed;
-      z-index: 10;
-      top: 15px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(90%, 550px);
-      text-align: center;
-      padding: 12px 20px;
-      border: 1px solid rgba(255, 215, 0, 0.4);
-      border-radius: 15px;
-      background: rgba(8, 16, 36, 0.75);
-      backdrop-filter: blur(8px);
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-      pointer-events: none;
-    }
-
-    #top-bar h1 {
-      font-size: 19px;
-      color: #ffd700;
-      margin-bottom: 5px;
-      text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-    }
-
-    #top-bar p {
-      font-size: 13px;
-      color: #e6ecf8;
-      line-height: 1.6;
-    }
-
-    /* دکمه‌های کنترل حرکتی روی صفحه (برای موبایل و کامپیوتر) */
-    #controls-pad {
-      position: fixed;
-      z-index: 20;
-      bottom: 25px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: grid;
-      grid-template-columns: repeat(3, 56px);
-      grid-template-rows: repeat(2, 52px);
-      gap: 8px;
-      direction: ltr;
-    }
-
-    .ctrl-btn {
-      border: 1.5px solid rgba(255, 215, 0, 0.6);
-      border-radius: 12px;
-      background: rgba(14, 25, 54, 0.85);
-      color: #ffd700;
-      font-size: 22px;
-      font-weight: bold;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-      transition: background 0.1s, transform 0.1s;
-    }
-
-    .ctrl-btn:active {
-      background: #ffd700;
-      color: #0c152c;
-      transform: scale(0.92);
-    }
-
-    #btn-up    { grid-column: 2; grid-row: 1; }
-    #btn-left  { grid-column: 1; grid-row: 2; }
-    #btn-down  { grid-column: 2; grid-row: 2; }
-    #btn-right { grid-column: 3; grid-row: 2; }
-
-    /* راهنما */
-    #hint {
-      position: fixed;
-      bottom: 95px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.7);
-      background: rgba(0, 0, 0, 0.4);
-      padding: 4px 14px;
-      border-radius: 20px;
-      pointer-events: none;
-      white-space: nowrap;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تور ۳۶۰ درجه کوه نور و غار حرا - مبعث</title>
+    <!-- کتابخانه Pannellum برای تور ۳۶۰ درجه -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css"/>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: Tahoma, sans-serif;
+            background-color: #000;
+        }
+        #panorama {
+            width: 100vw;
+            height: 100vh;
+        }
+        /* استایل باکس زیرنویس دعا در بالای صفحه */
+        #prayer-box {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 15px 30px;
+            border-radius: 12px;
+            text-align: center;
+            z-index: 10;
+            max-width: 80%;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border: 1px solid #d4af37;
+        }
+        #prayer-arabic {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffd700;
+            margin-bottom: 8px;
+            font-family: "Amiri", "Traditional Arabic", serif;
+        }
+        #prayer-translation {
+            font-size: 16px;
+            color: #e0e0e0;
+        }
+        /* دکمه‌های کنترل مراحل قدم زدن */
+        #controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            display: flex;
+            gap: 15px;
+        }
+        .control-btn {
+            background: #d4af37;
+            color: #000;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            transition: 0.3s;
+        }
+        .control-btn:hover {
+            background: #fff;
+            color: #000;
+        }
+    </style>
 </head>
-
 <body>
-  <div id="top-bar">
-    <h1>جبل‌النور در شب مبعث</h1>
-    <p>صفحه را با موس یا لمس بچرخانید و با دکمه‌ها به سمت کوه و نور غار حرکت کنید.</p>
-  </div>
 
-  <div id="hint">صفحه را بکشید تا اطراف را ببینید | با فلش‌ها قدم بزنید</div>
+    <!-- کانتینر پانوراما -->
+    <div id="panorama"></div>
 
-  <div id="controls-pad">
-    <button id="btn-up" class="ctrl-btn">▲</button>
-    <button id="btn-left" class="ctrl-btn">◀</button>
-    <button id="btn-down" class="ctrl-btn">▼</button>
-    <button id="btn-right" class="ctrl-btn">▶</button>
-  </div>
+    <!-- باکس زیرنویس دعا -->
+    <div id="prayer-box">
+        <div id="prayer-arabic">لَا إِلَٰهَ إِلَّا أَنْتَ</div>
+        <div id="prayer-translation">هیچ معبودی جز تو نیست.</div>
+    </div>
 
-  <canvas id="webgl-canvas"></canvas>
+    <!-- دکمه‌های هدایت مراحل تور -->
+    <div id="controls">
+        <button class="control-btn" onclick="nextStep()">قدم بعد (مرحله بعدی مسیر)</button>
+    </div>
 
-  <script type="module">
-    import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js";
+    <script>
+        // آرایه مراحل تور شامل عکس‌های ۳۶۰ درجه واقعی و فرازهای دعای حضرت یونس
+        const tourSteps = [
+            {
+                image: "https://upload.wikimedia.org/wikipedia/commons/f/f2/Hira_cave_inside.jpg", // عکس نمونه واقعی (یا لینک پانورامای دلخواه شما)
+                arabic: "لَا إِلَٰهَ إِلَّا أَنْتَ",
+                translation: "هیچ معبودی جز تو نیست."
+            },
+            {
+                image: "https://pannellum.org/images/alma.jpg", // جایگزین با عکس ۳۶۰ درجه واقعی دوم از مسیر کوه
+                arabic: "سُبْحَانَكَ",
+                translation: "تو پاک و منزّهی."
+            },
+            {
+                image: "https://pannellum.org/images/cerro-toco-0.jpg", // جایگزین با عکس ۳۶۰ درجه واقعی سوم نزدیک غار
+                arabic: "فَاسْتَجَبْنَا لَهُ",
+                translation: "پس دعایش را اجابت کردیم."
+            },
+            {
+                image: "https://pannellum.org/images/boulders.jpg", // جایگزین با عکس نهایی درون غار
+                arabic: "وَنَجَّيْنَاهُ مِنَ الْغَمِّ",
+                translation: "و او را از اندوه رهانیدیم."
+            }
+        ];
 
-    // ۱. صحنه و دوربین
-    const canvas = document.getElementById("webgl-canvas");
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a1226); // رنگ آسمان شب
+        let currentStep = 0;
+        let viewer = null;
 
-    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-    camera.position.set(0, 3, 25);
+        function initViewer(stepIndex) {
+            if (viewer) {
+                viewer.destroy();
+            }
+            viewer = pannellum.viewer('panorama', {
+                "type": "equirectangular",
+                "panorama": tourSteps[stepIndex].image,
+                "autoLoad": true,
+                "compass": true,
+                "hfov": 100
+            });
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            // به‌روزرسانی متن دعا
+            document.getElementById('prayer-arabic').innerText = tourSteps[stepIndex].arabic;
+            document.getElementById('prayer-translation').innerText = tourSteps[stepIndex].translation;
+        }
 
-    // ۲. نورپردازی قوی و واضح
-    const ambientLight = new THREE.AmbientLight(0x4a628a, 1.8); // روشنایی عمومی محیط
-    scene.add(ambientLight);
+        function nextStep() {
+            currentStep = (currentStep + 1) % tourSteps.length;
+            initViewer(currentStep);
+            
+            // اگر به مرحله آخر رسیدیم، می‌توانیم به پرده بعدی (غرق شدن در نور و برگه طلاکوب) منتقل کنیم
+            if (currentStep === 0) {
+                // اینجا می‌توانید منطق انتقال به پرده‌های بعدی را اضافه کنید
+                alert('پایان تور ۳۶۰ درجه مسیر کوه نور. ورود به پرده نور و حاجت‌نامه...');
+            }
+        }
 
-    const moonLight = new THREE.DirectionalLight(0xd4e5ff, 2.5); // نور مهتاب نقره‌ای
-    moonLight.position.set(20, 50, 30);
-    scene.add(moonLight);
+        // راه‌اندازی اولیه تور
+        window.onload = function() {
+            initViewer(currentStep);
+        };
+    </script>
 
-    // نور طلایی بر فراز غار حرا
-    const hiraLight = new THREE.PointLight(0xffbe42, 5, 80);
-    hiraLight.position.set(0, 14, -35);
-    scene.add(hiraLight);
-
-    // ۳. ستاره‌های درخشان در آسمان
-    const starGeo = new THREE.BufferGeometry();
-    const starCoords = [];
-    for (let i = 0; i < 2000; i++) {
-      starCoords.push(
-        (Math.random() - 0.5) * 400,
-        Math.random() * 150 + 10,
-        (Math.random() - 0.5) * 400
-      );
-    }
-    starGeo.setAttribute("position", new THREE.Float32BufferAttribute(starCoords, 3));
-    const starMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.8 });
-    scene.add(new THREE.Points(starGeo, starMat));
-
-    // ۴. زمین سنگی کوهستان (واضح با بافت رنگی)
-    const groundGeo = new THREE.PlaneGeometry(200, 200, 64, 64);
-    const pos = groundGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const vx = pos.getX(i);
-      const vy = pos.getY(i);
-      const elevation = Math.sin(vx * 0.1) * 0.8 + Math.cos(vy * 0.12) * 0.8;
-      pos.setZ(i, elevation);
-    }
-    groundGeo.computeVertexNormals();
-
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: 0x2a3245,
-      roughness: 0.85,
-      metalness: 0.1
-    });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.rotation.x = -Math.PI / 2;
-    scene.add(ground);
-
-    // ۵. رشته‌کوه‌های جبل‌النور در پیش‌رو
-    const mountainMat = new THREE.MeshStandardMaterial({
-      color: 0x1d2436,
-      roughness: 0.9,
-      flatShading: true
-    });
-
-    // قله اصلی حرا
-    const mainPeak = new THREE.Mesh(new THREE.ConeGeometry(24, 38, 9), mountainMat);
-    mainPeak.position.set(0, 16, -45);
-    scene.add(mainPeak);
-
-    // صخره‌های اطراف
-    const leftPeak = new THREE.Mesh(new THREE.ConeGeometry(18, 28, 8), mountainMat);
-    leftPeak.position.set(-28, 12, -40);
-    scene.add(leftPeak);
-
-    const rightPeak = new THREE.Mesh(new THREE.ConeGeometry(20, 32, 8), mountainMat);
-    rightPeak.position.set(30, 14, -48);
-    scene.add(rightPeak);
-
-    // ۶. دهانه نورانی و نماد غار حرا
-    const caveAura = new THREE.Mesh(
-      new THREE.SphereGeometry(2.5, 32, 32),
-      new THREE.MeshBasicMaterial({ color: 0xffdf6d, transparent: true, opacity: 0.9 })
-    );
-    caveAura.position.set(0, 11, -34);
-    scene.add(caveAura);
-
-    // فانوس‌های نشان‌دهنده مسیر به سمت غار
-    for (let z = 18; z > -30; z -= 8) {
-      const marker = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.2, 0.3, 1, 8),
-        new THREE.MeshStandardMaterial({ color: 0x5a482d })
-      );
-      marker.position.set(Math.sin(z * 0.2) * 3, 0.5, z);
-      scene.add(marker);
-
-      const lampGlow = new THREE.PointLight(0xffb74d, 1.2, 8);
-      lampGlow.position.set(marker.position.x, 1.2, z);
-      scene.add(lampGlow);
-    }
-
-    // ۷. کنترل چرخش دوربین با لمس و کشیدن موس (Touch / Mouse Drag)
-    let isDragging = false;
-    let prevMouseX = 0;
-    let prevMouseY = 0;
-    let yaw = 0;
-    let pitch = 0;
-
-    function onPointerDown(e) {
-      // اگر روی دکمه‌های جهت‌نما کلیک شد، چرخش دوربین غیرفعال باشد
-      if (e.target.closest('#controls-pad')) return;
-      isDragging = true;
-      prevMouseX = e.clientX || (e.touches && e.touches[0].clientX);
-      prevMouseY = e.clientY || (e.touches && e.touches[0].clientY);
-    }
-
-    function onPointerMove(e) {
-      if (!isDragging) return;
-      const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-      const clientY = e.clientY || (e.touches && e.touches[0].clientY);
-      
-      const deltaX = clientX - prevMouseX;
-      const deltaY = clientY - prevMouseY;
-
-      yaw -= deltaX * 0.004;
-      pitch -= deltaY * 0.003;
-      pitch = Math.max(-Math.PI / 4, Math.min(Math.PI / 4, pitch)); // محدودیت نگاه به بالا/پایین
-
-      prevMouseX = clientX;
-      prevMouseY = clientY;
-    }
-
-    function onPointerUp() {
-      isDragging = false;
-    }
-
-    window.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("mousemove", onPointerMove);
-    window.addEventListener("mouseup", onPointerUp);
-
-    window.addEventListener("touchstart", onPointerDown, { passive: true });
-    window.addEventListener("touchmove", onPointerMove, { passive: true });
-    window.addEventListener("touchend", onPointerUp);
-
-    // ۸. مدیریت حرکت (قدم زدن به جلو/عقب/چپ/راست)
-    const moveState = { fwd: false, bwd: false, left: false, right: false };
-
-    // کیبورد
-    window.addEventListener("keydown", (e) => {
-      const k = e.key.toLowerCase();
-      if (k === "arrowup" || k === "w") moveState.fwd = true;
-      if (k === "arrowdown" || k === "s") moveState.bwd = true;
-      if (k === "arrowleft" || k === "a") moveState.left = true;
-      if (k === "arrowright" || k === "d") moveState.right = true;
-    });
-
-    window.addEventListener("keyup", (e) => {
-      const k = e.key.toLowerCase();
-      if (k === "arrowup" || k === "w") moveState.fwd = false;
-      if (k === "arrowdown" || k === "s") moveState.bwd = false;
-      if (k === "arrowleft" || k === "a") moveState.left = false;
-      if (k === "arrowright" || k === "d") moveState.right = false;
-    });
-
-    // دکمه‌های روی صفحه
-    const bindBtn = (id, prop) => {
-      const el = document.getElementById(id);
-      const start = (ev) => { ev.preventDefault(); moveState[prop] = true; };
-      const end = () => { moveState[prop] = false; };
-      el.addEventListener("mousedown", start);
-      el.addEventListener("mouseup", end);
-      el.addEventListener("mouseleave", end);
-      el.addEventListener("touchstart", start);
-      el.addEventListener("touchend", end);
-    };
-
-    bindBtn("btn-up", "fwd");
-    bindBtn("btn-down", "bwd");
-    bindBtn("btn-left", "left");
-    bindBtn("btn-right", "right");
-
-    // حلقه رندر و حرکت فریم به فریم
-    const clock = new THREE.Clock();
-
-    function animate() {
-      requestAnimationFrame(animate);
-
-      const delta = Math.min(clock.getDelta(), 0.05);
-      const moveSpeed = 12 * delta;
-
-      // محاسبه جهت بر اساس زاویه دید
-      const forwardDir = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-      const rightDir = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
-
-      if (moveState.fwd) camera.position.addScaledVector(forwardDir, moveSpeed);
-      if (moveState.bwd) camera.position.addScaledVector(forwardDir, -moveSpeed);
-      if (moveState.left) camera.position.addScaledVector(rightDir, -moveSpeed);
-      if (moveState.right) camera.position.addScaledVector(rightDir, moveSpeed);
-
-      // اعمال چرخش به دوربین
-      camera.rotation.order = "YXZ";
-      camera.rotation.y = yaw;
-      camera.rotation.x = pitch;
-
-      // تپش نور طلایی غار
-      const pulse = 1 + Math.sin(Date.now() * 0.004) * 0.18;
-      caveAura.scale.set(pulse, pulse, pulse);
-
-      renderer.render(scene, camera);
-    }
-
-    animate();
-
-    // تغییر سایز پنجره
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-  </script>
 </body>
 </html>
