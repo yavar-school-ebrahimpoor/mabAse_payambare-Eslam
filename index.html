@@ -9,8 +9,8 @@
 #sky,#shade{position:fixed;inset:0;overflow:hidden;pointer-events:none}#sky{opacity:0;transition:opacity 3s}#photo{width:100%;height:100%;object-fit:cover;display:block}#shade{background:linear-gradient(#0009,transparent 32%,#00101022 47%,#0009 92%)}
 #light{position:absolute;width:0;height:0}#light:before{content:'';position:absolute;inset:-15vmin;background:radial-gradient(#fffdeac9, #ffe39955 30%,transparent 70%);animation:breathe 3s ease-in-out infinite alternate}
 @keyframes breathe{from{transform:scale(.72);opacity:.5}to{transform:scale(1.18);opacity:.95}}
-i{position:absolute;color:#fffce0;text-shadow:0 0 7px gold;line-height:1;opacity:0;animation:fly 5s infinite ease-out}
-@keyframes fly{0%{transform:translate(-50%,-50%) scale(.1)}25%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(120deg);opacity:0}}
+i{position:absolute;color:#fffce0;text-shadow:0 0 5px gold,0 0 13px #ffbf44;font-style:normal;line-height:1;opacity:0;animation:fly 5s infinite linear}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(.12)}10%{opacity:.9}45%{transform:translate(var(--mx),var(--my)) rotate(95deg) scale(1);opacity:1}75%{opacity:.8}100%{transform:translate(var(--x),var(--y)) rotate(220deg) scale(.45);opacity:0}}
 main{position:relative;min-height:100vh;min-height:100svh;padding:4vh 16px 6vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:18vh}h1,h2{margin:0;color:#ffe6aa;font-size:clamp(21px,5vw,30px)}header{font-size:16px;animation:rise 1.8s .4s both}section{animation:rise 2s 1.4s both;max-width:580px;font-size:clamp(17px,3vw,22px)}p{margin:8px 0 22px}button{font:inherit;font-weight:bold;cursor:pointer;color:#ffeab8;background:#094639ed;border:1px solid #ffdf98;border-radius:40px;padding:10px 26px;box-shadow:0 0 20px #ffda7366}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 #error{background:#562417;padding:10px;font-size:15px}#next{margin:auto} [hidden]{display:none!important}
@@ -45,11 +45,19 @@ function locate(){
  let score=0;for(let v=-2;v<=2;v++)for(let u=-2;u<=2;u++){const t=((j+v)*100+i+u)*4;score+=(a[t]*.3+a[t+1]*.6+a[t+2]*.1)*a[t+3]}
  if(score>best){best=score;x=i+.5;y=j+.5}}
  light.style.left=x+'%';light.style.top=y+'%';
+ for(const s of light.children){
+ const dx=(Number(s.dataset.x)-x)*w/100,dy=(Number(s.dataset.y)-y)*h/100;
+ s.style.setProperty('--x',dx+'px');s.style.setProperty('--y',dy+'px');
+ s.style.setProperty('--mx',(.51*dx-.095*dy)+'px');s.style.setProperty('--my',(.51*dy+.095*dx)+'px');
+ }
 }
 img.onload=()=>{get('sky').style.opacity=1;locate();window.addEventListener('resize',locate)};
-for(let n=0;n<35;n++){
- const s=document.createElement('i'),angle=Math.random()*Math.PI*2,r=10+Math.random()*30;
- s.textContent='✦';s.style.fontSize=(6+Math.random()*11)+'px';s.style.setProperty('--x',Math.cos(angle)*r+'vmin');s.style.setProperty('--y',Math.sin(angle)*r+'vmin');s.style.animationDelay=-Math.random()*5+'s';light.append(s)}
+for(let n=0;n<150;n++){
+ const s=document.createElement('i'),duration=3.2+Math.random()*3.6;
+ s.textContent='✦';s.style.fontSize=([5,14,6,23,10,7][n%6]+Math.random()*5)+'px';
+ let x=Math.random()*130-15,y=Math.random()*130-15;
+ if(n%3!==0){if(Math.random()<.5)x=Math.random()<.5?-12:112;else y=Math.random()<.5?-12:112}
+ s.dataset.x=x;s.dataset.y=y;s.style.animationDuration=duration+'s';s.style.animationDelay=-Math.random()*duration+'s';light.append(s)}
 load();
 function show(second){get('first').hidden=get('school').hidden=second;get('next').hidden=!second;window.scrollTo(0,0)}
 get('start').onclick=()=>show(true);get('back').onclick=()=>show(false);
