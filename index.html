@@ -12,11 +12,12 @@
 @keyframes breathe{from{transform:scale(.72);opacity:.5}to{transform:scale(1.18);opacity:.95}}
 i{position:absolute;color:#fffce0;text-shadow:0 0 5px gold,0 0 13px #ffbf44;font-style:normal;line-height:1;opacity:0;animation:fly 5s infinite linear}
 @keyframes fly{0%{transform:translate(-50%,-50%) scale(.12)}10%{opacity:.9}45%{transform:translate(var(--mx),var(--my)) rotate(95deg) scale(1);opacity:1}75%{opacity:.8}100%{transform:translate(var(--x),var(--y)) rotate(220deg) scale(.45);opacity:0}}
-main{position:relative;min-height:100vh;min-height:100svh;padding:4vh 16px 6vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:18vh}h1,h2{margin:0;color:#ffe6aa;font-size:clamp(21px,5vw,30px)}header{font-size:16px;animation:rise 1.8s .4s both}section{animation:rise 2s 1.4s both;max-width:580px;font-size:clamp(17px,3vw,22px)}p{margin:8px 0 22px}button{font:inherit;font-weight:bold;cursor:pointer;color:#ffeab8;background:#094639ed;border:1px solid #ffdf98;border-radius:40px;padding:10px 26px;box-shadow:0 0 20px #ffda7366}
+main{position:relative;min-height:100vh;min-height:100svh;padding:4vh 16px 6vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:18vh}h1,h2{margin:0;color:#ffe6aa;font-size:clamp(21px,5vw,30px)}header{font-size:16px;animation:rise 1.8s .4s both}#first{animation:rise 2s 1.4s both;max-width:580px;font-size:clamp(17px,3vw,22px)}p{margin:8px 0 22px}button{font:inherit;font-weight:bold;cursor:pointer;color:#ffeab8;background:#094639ed;border:1px solid #ffdf98;border-radius:40px;padding:10px 26px;box-shadow:0 0 20px #ffda7366}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 #error{background:#562417;padding:10px;font-size:15px}#next{margin:auto} [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
-#next{max-width:none;width:100%;height:100%;overflow:hidden;position:fixed;inset:0;z-index:5;background:#031411;animation:reveal 1.8s both;display:grid;place-items:center}
+#next{margin:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;position:fixed;inset:0;z-index:5;background:#031411;animation:reveal 1.8s both;display:grid;place-items:center}
+#expand{position:absolute;left:12px;top:12px;font-size:14px;padding:4px 12px}
 @keyframes reveal{from{opacity:0}to{opacity:1}}
 #clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.76)}
 #verse{position:relative;width:100%;padding:3vh 5vw 6vh;background:radial-gradient(ellipse,#001512a6,transparent 72%);font:400 clamp(21px,min(6vw,7vh),58px)/2.5 'Noto Nastaliq Urdu','IranNastaliq',serif;color:#ffe28a;text-wrap:balance;text-shadow:0 2px 5px #000,0 0 10px #000,0 0 18px #ffae28;opacity:0}
@@ -33,13 +34,14 @@ main{position:relative;min-height:100vh;min-height:100svh;padding:4vh 16px 6vh;d
 <button id="start">✦ آغاز سفر به غار حرا ✦</button>
 </section>
 </main>
-<section id="next" hidden>
+<div id="next" hidden>
+<button id="expand" style="z-index:2">⛶ تمام‌صفحه</button>
 <video id="clip" src="hira.mp4" muted playsinline preload="metadata"></video>
 <audio id="music" src="music.mp3" preload="metadata"></audio>
 <div id="verse"></div>
 <button id="sound">قطع صدا</button>
 <div id="controls" hidden><button id="again">پخش دوباره</button><button id="back">بازگشت به آغاز سفر</button></div>
-</section>
+</div>
 <script>
 const get=id=>document.getElementById(id), img=get('photo'), light=get('light');
 // اگر نام تصویر متفاوت است، آن را در خط زیر وارد کنید.
@@ -101,7 +103,12 @@ function journey(){
  get('next').hidden=false;get('controls').hidden=true;sound.hidden=false;document.body.style.overflow='hidden';
  active=true;elapsed=0;clip.muted=true;clip.currentTime=0;music.currentTime=0;playMusic();playVideo();draw();
 }
-get('start').onclick=get('again').onclick=journey;
-get('back').onclick=()=>{get('next').hidden=true;document.body.style.overflow=''};
+const stage=get('next');
+function expand(){if(!document.fullscreenElement && stage.requestFullscreen)stage.requestFullscreen().catch(()=>{});}
+get('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():expand();
+document.onfullscreenchange=()=>get('expand').textContent=document.fullscreenElement?'خروج از تمام‌صفحه':'⛶ تمام‌صفحه';
+get('expand').hidden=!document.fullscreenEnabled;
+get('start').onclick=()=>{journey();expand()};get('again').onclick=journey;
+get('back').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();stage.hidden=true;document.body.style.overflow=''};
 </script>
 </html>
