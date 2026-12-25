@@ -19,7 +19,9 @@ main{position:relative;min-height:100vh;min-height:100svh;padding:4vh 16px 6vh;d
 #next{margin:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;position:fixed;inset:0;z-index:5;background:#031411;animation:reveal 1.8s both;display:grid;place-items:center}
 #expand{position:absolute;left:12px;top:12px;font-size:14px;padding:4px 12px}
 @keyframes reveal{from{opacity:0}to{opacity:1}}
-#clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.76)}
+body.travel #sky,body.travel main,body.travel #shade{display:none}
+#clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.84}
+#start:disabled{opacity:.9;cursor:progress}
 #verse{position:relative;width:100%;padding:3vh 5vw 6vh;background:radial-gradient(ellipse,#001512a6,transparent 72%);font:400 clamp(21px,min(6vw,7vh),58px)/2.5 'Noto Nastaliq Urdu','IranNastaliq',serif;color:#ffe28a;text-wrap:balance;text-shadow:0 2px 5px #000,0 0 10px #000,0 0 18px #ffae28;opacity:0}
 #verse span{display:block;color:#83fff0;text-shadow:0 2px 5px #001514,0 0 10px #000,0 0 20px #13ead7}
 #controls{position:absolute;bottom:6%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#controls button{font-size:15px;padding:6px 16px}#sound{position:absolute;top:12px;right:12px;font-size:14px;padding:4px 12px}
@@ -36,8 +38,8 @@ main{position:relative;min-height:100vh;min-height:100svh;padding:4vh 16px 6vh;d
 </main>
 <div id="next" hidden>
 <button id="expand" style="z-index:2">⛶ تمام‌صفحه</button>
-<video id="clip" src="hira.mp4" muted playsinline preload="metadata"></video>
-<audio id="music" src="music.mp3" preload="metadata"></audio>
+<video id="clip" muted playsinline preload="auto"></video>
+<audio id="music" src="music.mp3" preload="auto"></audio>
 <div id="verse"></div>
 <button id="sound">قطع صدا</button>
 <div id="controls" hidden><button id="again">پخش دوباره</button><button id="back">بازگشت به آغاز سفر</button></div>
@@ -91,7 +93,7 @@ function draw(){
  const turquoise=document.createElement('span');turquoise.textContent=line.slice(split);
  verse.replaceChildren(line.slice(0,split),turquoise);verse.dataset.line=line;
  }
- verse.style.opacity=Math.min(1,pos/1.45,(6.25-pos)/1.45);
+ verse.style.opacity=Math.min(1,t<1?.55+pos:pos/.85,(6.25-pos)/.9);
  frame=requestAnimationFrame(draw);
 }
 function playVideo(){clip.play().catch(e=>{if(active&&e.name!=='AbortError')finish(true)})}
@@ -101,6 +103,7 @@ sound.onclick=()=>{if(music.paused)playMusic();else{music.pause();sound.textCont
 music.onended=()=>sound.textContent='پخش آهنگ';
 function journey(){
  get('next').hidden=false;get('controls').hidden=true;sound.hidden=false;document.body.style.overflow='hidden';
+ document.body.classList.add('travel');
  active=true;elapsed=0;clip.muted=true;clip.currentTime=0;music.currentTime=0;playMusic();playVideo();draw();
 }
 const stage=get('next');
@@ -108,7 +111,23 @@ function expand(){if(!document.fullscreenElement && stage.requestFullscreen)stag
 get('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():expand();
 document.onfullscreenchange=()=>get('expand').textContent=document.fullscreenElement?'خروج از تمام‌صفحه':'⛶ تمام‌صفحه';
 get('expand').hidden=!document.fullscreenEnabled;
-get('start').onclick=()=>{journey();expand()};get('again').onclick=journey;
-get('back').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();stage.hidden=true;document.body.style.overflow=''};
+const start=get('start'),label=start.textContent;
+async function prepare(){
+ start.disabled=true;start.textContent='در حال آماده‌سازی سفر…';
+ const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),90000);
+ try{
+ const response=await fetch('hira.mp4',{signal:controller.signal});if(!response.ok)throw Error();
+ const size=Number(response.headers.get('content-length')),reader=response.body.getReader(),chunks=[];let n=0;
+ while(true){const {done,value}=await reader.read();if(done)break;chunks.push(value);n+=value.length;
+ start.textContent='آماده‌سازی سفر… '+(size?Math.floor(100*n/size).toLocaleString('fa-IR')+'٪':(n/1048576).toFixed(1)+' MB');}
+ clip.src=URL.createObjectURL(new Blob(chunks,{type:'video/mp4'}));
+ }catch{clip.src='hira.mp4'}finally{clearTimeout(timer)}
+ start.textContent='در حال آماده‌سازی تصویر…';
+}
+clip.oncanplay=()=>{start.disabled=false;start.textContent=label;start.onclick=()=>{journey();expand()}};
+clip.onerror=()=>{if(active)return finish(true);start.disabled=false;start.textContent='خطای دریافت کلیپ؛ تلاش دوباره';start.onclick=prepare};
+get('again').onclick=journey;
+prepare();
+get('back').onclick=()=>{document.body.classList.remove('travel');if(document.fullscreenElement)document.exitFullscreen();stage.hidden=true;document.body.style.overflow=''};
 </script>
 </html>
