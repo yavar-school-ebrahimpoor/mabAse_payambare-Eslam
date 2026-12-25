@@ -15,6 +15,11 @@ main{position:relative;min-height:100vh;min-height:100svh;padding:4vh 16px 6vh;d
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 #error{background:#562417;padding:10px;font-size:15px}#next{margin:auto} [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+#next{position:fixed;inset:0;z-index:5;background:#031411;animation:reveal 1.8s both;display:grid;place-items:center}
+@keyframes reveal{from{opacity:0}to{opacity:1}}
+#clip{position:absolute;width:100%;height:100%;object-fit:cover;filter:brightness(.78)}
+#verse{position:relative;padding:20px;width:min(96%,780px);font-size:clamp(22px,5vw,38px);font-weight:700;color:#fff6dc;text-wrap:balance;text-shadow:0 2px 6px black,0 0 22px black;opacity:0}
+#controls{position:absolute;bottom:6%;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#controls button{font-size:15px;padding:6px 16px}#sound{position:absolute;top:12px;right:12px;font-size:14px;padding:4px 12px}
 </style>
 <div id="sky"><img id="photo" alt=""><div id="light"></div></div><div id="shade"></div>
 <main>
@@ -25,8 +30,14 @@ main{position:relative;min-height:100vh;min-height:100svh;padding:4vh 16px 6vh;d
 <p>بیا در خیال، هم‌سفرِ غار حرا شویم؛<br>همان‌جا که نخستین آوای وحی طنین انداخت.<br>دعایت را زمزمه کن و حاجت دلت را به خدا بسپار.</p>
 <button id="start">✦ آغاز سفر به غار حرا ✦</button>
 </section>
-<section id="next" hidden><h2>بسم الله الرحمن الرحیم</h2><p>لحظه‌ای سکوت کن…<br>و دلت را به خدا بسپار.</p><button id="back">بازگشت به آغاز سفر</button></section>
 </main>
+<section id="next" hidden>
+<video id="clip" src="hira.mp4" muted playsinline preload="metadata"></video>
+<audio id="music" src="music.mp3" preload="metadata"></audio>
+<div id="verse"></div>
+<button id="sound">قطع صدا</button>
+<div id="controls" hidden><button id="again">پخش دوباره</button><button id="back">بازگشت به آغاز سفر</button></div>
+</section>
 <script>
 const get=id=>document.getElementById(id), img=get('photo'), light=get('light');
 // اگر نام تصویر متفاوت است، آن را در خط زیر وارد کنید.
@@ -59,7 +70,31 @@ for(let n=0;n<150;n++){
  if(n%3!==0){if(Math.random()<.5)x=Math.random()<.5?-12:112;else y=Math.random()<.5?-12:112}
  s.dataset.x=x;s.dataset.y=y;s.style.animationDuration=duration+'s';s.style.animationDelay=-Math.random()*duration+'s';light.append(s)}
 load();
-function show(second){get('first').hidden=get('school').hidden=second;get('next').hidden=!second;window.scrollTo(0,0)}
-get('start').onclick=()=>show(true);get('back').onclick=()=>show(false);
+const clip=get('clip'),music=get('music'),verse=get('verse'),sound=get('sound');
+const lines=['نفس عمیقی بکش… و با هر بازدم، دل‌مشغولی‌هایت را رها کن.','بگذار هیاهوی ذهنت آرام‌آرام فرو بنشیند…','در این سکوت، با گوشِ دل به ندای خدا گوش بسپار…','بگذار ندای مهربانش، قلب و جانت را از آرامش لبریز کند…'];
+let frame,elapsed,active=false;
+function finish(error=false){
+ active=false;cancelAnimationFrame(frame);clip.pause();music.pause();sound.hidden=true;
+ verse.textContent=error?'ویدیو پخش نشد. فایل hira.mp4 را بررسی کنید.':'';verse.style.opacity=1;get('controls').hidden=false;
+}
+function draw(){
+ if(!active)return;
+ const t=elapsed+clip.currentTime;if(t>=25)return finish();
+ const pos=t%6.25;
+ verse.textContent=lines[Math.floor(t/6.25)];
+ verse.style.opacity=Math.min(1,pos/1.45,(6.25-pos)/1.45);
+ frame=requestAnimationFrame(draw);
+}
+function playVideo(){clip.play().catch(e=>{if(active&&e.name!=='AbortError')finish(true)})}
+clip.onended=()=>{if(!active)return;elapsed+=clip.currentTime;if(elapsed>=24.95||!clip.currentTime)return finish();clip.currentTime=0;playVideo()};
+function playMusic(){sound.textContent='قطع صدا';music.play().catch(()=>sound.textContent=music.error?'بررسی فایل music.mp3':'پخش آهنگ')}
+sound.onclick=()=>{if(music.paused)playMusic();else{music.pause();sound.textContent='پخش آهنگ'}};
+music.onended=()=>sound.textContent='پخش آهنگ';
+function journey(){
+ get('next').hidden=false;get('controls').hidden=true;sound.hidden=false;document.body.style.overflow='hidden';
+ active=true;elapsed=0;clip.muted=true;clip.currentTime=0;music.currentTime=0;playMusic();playVideo();draw();
+}
+get('start').onclick=get('again').onclick=journey;
+get('back').onclick=()=>{get('next').hidden=true;document.body.style.overflow=''};
 </script>
 </html>
