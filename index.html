@@ -24,6 +24,7 @@ header,footer,#bar,#verse,#note,#end{position:absolute;width:100%;padding:0 3%;t
 #sheet small{display:block;margin:1em auto}#schoolPage{padding-top:20vh}.appeal{margin:1em 0;padding:.9em;border-block:1px solid #dcb662;background:#123e40;color:#fff4ce;font-weight:bold}.appeal b{color:#ffe18f;font-size:1.13em}address{font:normal .94em/2 Vazirmatn,Tahoma,sans-serif}address a,address bdi{color:#adfff4;user-select:all;overflow-wrap:anywhere}#credit{display:block;text-align:left;font-size:12px;margin-top:1em;color:#ecd6af}
 @media(prefers-reduced-motion:reduce){#sheet,#sheet:after{animation:none}}
 address bdi{display:inline-block;max-width:100%;-webkit-user-select:all;font:1em/1.8 monospace}address button{margin:.3em auto .7em;font-size:.92em}
+#bar{z-index:20;inset-inline:0;top:calc(env(safe-area-inset-top,0px) + 12px);flex-wrap:wrap;gap:5px;font-size:14px}#bar button{padding:5px 9px;min-height:44px;background:#062328f5}#pause{order:-1;color:#162327;background:#ffe49b!important;font-weight:bold;min-width:66px}#pause:before{content:'Ⅱ ';}#pause.resume:before{content:'▶ '}
 </style></head><body><main>
 <section id="home"><div id="art"><img src="intro.jpg" alt="غار حرا زیر آسمان پرستاره"><div id="beam"></div></div>
 <header><h1>مدرسه استثنایی یاور (نور ۳)</h1>با مدیریت سرکار خانم ابراهیم‌پور<br>با احترام تقدیم می‌کند…<h2>چشمانت را ببند و نیت کن…</h2>بیا در خیال، هم‌سفرِ غار حرا شویم؛<br>همان‌جا که نخستین آوای وحی طنین انداخت.</header>
@@ -69,9 +70,9 @@ wish.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.cl
 $('entry').onclick=()=>wish.focus();$('last').onclick=()=>{clearTimeout(timer);wish.blur();wish.replaceChildren();$('sheet').hidden=true;closing.className='final';$('schoolPage').hidden=false;$('pages').scrollTop=0};
 function stop(){resetClosing();index=-1;clips.forEach(v=>v.pause());music.pause();verse.replaceChildren();$('note').textContent=''}
 function finish(text){stop();$('result').textContent=text;$('end').hidden=false;$('pause').hidden=$('sound').hidden=true}
-function play(){const v=clips[index];paused=false;$('pause').textContent='مکث';$('note').textContent='در حال آماده‌سازی کلیپ '+(index+1).toLocaleString('fa-IR')+'…';v.muted=true;
+function play(){const v=clips[index];paused=false;$('pause').classList.remove('resume');$('pause').textContent='مکث';$('note').textContent='در حال آماده‌سازی کلیپ '+(index+1).toLocaleString('fa-IR')+'…';v.muted=true;
  v.play().catch(e=>{if(v!==clips[index]||e.name==='AbortError')return;if(e.name==='NotAllowedError')hold();else finish('پخش فایل '+(index+1)+'.mp4 ممکن نشد.')})}
-function hold(){paused=true;clips[index].pause();music.pause();$('pause').textContent='ادامه سفر';$('note').textContent=''}
+function hold(){paused=true;$('pause').classList.add('resume');clips[index].pause();music.pause();$('pause').textContent='ادامه سفر';$('note').textContent=''}
 clips.forEach((v,i)=>{
  v.onplaying=()=>{if(i!==index||paused)return;clips.forEach(c=>c.classList.toggle('live',c===v));$('note').textContent='';musicPlay();const next=clips[i+1];if(next){next.preload='auto';if(!next.readyState)next.load()}};
  v.onwaiting=()=>{if(i===index&&!paused){music.pause();$('note').textContent='در حال دریافت تصویر…'}};
@@ -79,11 +80,15 @@ clips.forEach((v,i)=>{
  v.ontimeupdate=()=>{if(index!==i)return;const t=elapsed+v.currentTime,n=Math.floor(t/6.25),p=t%6.25;if(!lines[n]){verse.replaceChildren();return}if(verse.dataset.n!=n||!verse.firstChild){const s=document.createElement('span');s.textContent=lines[n][1];verse.replaceChildren(lines[n][0],s);verse.dataset.n=n}verse.style.opacity=Math.min(1,p,6.25-p)};
  v.onended=()=>{if(i!==index)return;elapsed+=v.currentTime;if(i===2)return closingTime();index++;play()}
 });
-function start(){stop();$('home').hidden=$('end').hidden=true;$('player').hidden=$('pause').hidden=$('sound').hidden=false;clips.forEach(v=>{v.classList.remove('live');if(v.error)v.load();else if(v.readyState)v.currentTime=0});elapsed=index=0;music.currentTime=0;play();musicPlay()}
-$('start').onclick=$('again').onclick=start;$('back').onclick=()=>{stop();$('player').hidden=true;$('home').hidden=false;if(document.fullscreenElement)document.exitFullscreen()};
+function start(){stop();$('home').hidden=$('end').hidden=true;$('player').hidden=$('pause').hidden=$('sound').hidden=false;clips.forEach(v=>{v.classList.remove('live');if(v.error)v.load();else if(v.readyState)v.currentTime=0});elapsed=index=0;music.currentTime=0;play();musicPlay();enterFull()}
+$('start').onclick=$('again').onclick=start;$('back').onclick=()=>{stop();$('player').hidden=true;$('home').hidden=false;leaveFull()};
 $('pause').onclick=()=>{if(paused){play();musicPlay()}else hold()};
 $('sound').onclick=()=>{want=$('sound').textContent==='پخش موسیقی'||!want;$('sound').textContent=want?'قطع موسیقی':'پخش موسیقی';if(!want)music.pause();else if(!paused)musicPlay()};
-$('full').hidden=!document.fullscreenEnabled;$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('player').requestFullscreen();
+const screenBox=$('player'),requestFull=screenBox.requestFullscreen||screenBox.webkitRequestFullscreen;
+function isFull(){return document.fullscreenElement||document.webkitFullscreenElement}
+async function enterFull(){if(!requestFull||isFull())return;try{await requestFull.call(screenBox)}catch{}}
+async function leaveFull(){if(!isFull())return;try{await (document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+$('full').hidden=!requestFull;$('full').onclick=()=>isFull()?leaveFull():enterFull();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&index>=0&&!paused)hold()});
 document.querySelectorAll('[data-copy]').forEach(btn=>{
  const label=btn.textContent,number=$(btn.dataset.copy);let reset;
