@@ -15,15 +15,18 @@ header,footer,#bar,#verse,#note,#end{position:absolute;width:100%;padding:0 3%;t
 #pages{height:100%;overflow:auto;padding: max(4rem,env(safe-area-inset-top)) 4vw max(2rem,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;background:linear-gradient(#00101d70,transparent 24%,#00101d66)}
 #pages>article{margin:auto;width:min(100%,34rem);flex:none;font-size:clamp(15px,4vw,19px)}
 #pages p{margin:.65em 0}#pages strong{display:block;font: bold 1.32em/2 Tahoma,serif;color:#ffe195;text-shadow:0 0 13px #efb03866}
-#prayers,.panel{padding:1em;border:1px solid #ebce8777;border-radius:1.4em;background:#031923dc;box-shadow:0 12px 36px #0005}
+#prayers{padding:1em;border:1px solid #ebce8777;border-radius:1.4em;background:#031923dc;box-shadow:0 12px 36px #0005}
 #prayers{transition:opacity .9s}#prayers.fade{opacity:0}#prayers p:last-child,.aqua{color:#affff2}
 #sheet{position:relative;color:#482812;background:radial-gradient(ellipse,#fff9df,#f2dfb0 75%,#c49652);border:5px double #ad7824;outline:1px solid #ffe29c;outline-offset:-10px;padding:1.35em;box-shadow:inset 0 0 24px #81491980;animation:openPaper 1.7s ease-out both}
 #sheet:before,#sheet:after{content:'';position:absolute;left:-3%;width:106%;height:20px;top:-12px;border-radius:8px;background:linear-gradient(#805222,#ffe8ae 35%,#dcad65 70%,#74451b);box-shadow:0 4px 6px #43250066}#sheet:after{top:auto;bottom:-12px;animation:roll 1.7s ease-out both}
 @keyframes openPaper{from{clip-path:inset(-20px -6% 98%)}to{clip-path:inset(-20px -6% -24px)}}@keyframes roll{from{bottom:98%}to{bottom:-12px}}
 #pages #sheet strong{color:#805012;font-size:1.12em}#entry{text-align:right;line-height:2.1;font-size: max(16px,1em);background:repeating-linear-gradient(transparent 0 calc(2.1em - 1px),#ad823877 calc(2.1em - 1px) 2.1em);min-height:6.3em;overflow-wrap:anywhere;cursor:text}#wish{outline:none;caret-color:#672c03;white-space:pre-wrap;display:inline;min-width:2px}#wish:empty:not(:focus):after{content:'│';animation:blink 1s steps(2) infinite}@keyframes blink{50%{opacity:0}}
-#sheet small{display:block;margin:1em auto}#schoolPage{padding-top:20vh}.appeal{margin:1em 0;padding:.9em;border-block:1px solid #dcb662;background:#123e40;color:#fff4ce;font-weight:bold}.appeal b{color:#ffe18f;font-size:1.13em}address{font:normal .94em/2 Vazirmatn,Tahoma,sans-serif}address a,address bdi{color:#adfff4;user-select:all;overflow-wrap:anywhere}#credit{display:block;text-align:left;font-size:12px;margin-top:1em;color:#ecd6af}
+.final #pages{padding:calc(64px + env(safe-area-inset-top)) 2vw max(6px,env(safe-area-inset-bottom));background:linear-gradient(transparent 40%,#00101d77 68%,#00101dce)}
+#pages #schoolPage{margin:auto auto 0;font-size:clamp(13px,3.7vw,16px);line-height:1.55;text-shadow:0 1px 3px #000,0 0 6px #000}
+#schoolPage h1{font-size:1.06em}#pages #schoolPage strong{font-size:1.08em;line-height:1.6}#schoolPage .appeal{margin:4px 0;color:#fff5ce;font-weight:bold}
+address{font:normal .94em/1.6 Vazirmatn,Tahoma,sans-serif}.bank{display:flex;justify-content:center;align-items:center;gap:5px;margin:3px 0;font-size:clamp(12px,3.6vw,16px)}address a,address bdi{color:#adfff4;user-select:all;overflow-wrap:anywhere}#credit{display:block;text-align:left;font-size:12px;margin-top:1em;color:#ecd6af}
 @media(prefers-reduced-motion:reduce){#sheet,#sheet:after{animation:none}}
-address bdi{display:inline-block;max-width:100%;-webkit-user-select:all;font:1em/1.8 monospace}address button{margin:.3em auto .7em;font-size:.92em}
+address bdi{display:inline-block;max-width:100%;-webkit-user-select:all;font:1em/1.8 monospace}address button{padding:2px 6px;min-height:32px;min-width:42px;font-size:12px}#schoolPage #credit{margin-top:3px;font-size:11px}#copyStatus{font-size:12px;color:#ffe195}
 #bar{z-index:20;inset-inline:0;top:calc(env(safe-area-inset-top,0px) + 12px);flex-wrap:wrap;gap:5px;font-size:14px}#bar button{padding:5px 9px;min-height:44px;background:#062328f5}#pause{order:-1;color:#162327;background:#ffe49b!important;font-weight:bold;min-width:66px}#pause:before{content:'Ⅱ ';}#pause.resume:before{content:'▶ '}
 </style></head><body><main>
 <section id="home"><div id="art"><img src="intro.jpg" alt="غار حرا زیر آسمان پرستاره"><div id="beam"></div></div>
@@ -38,9 +41,10 @@ address bdi{display:inline-block;max-width:100%;-webkit-user-select:all;font:1em
 <article id="sheet" hidden><b>حالا با این باور که خدا قطعاً می‌شنود و اجابت می‌کند، خواسته دلتان را بنویسید:</b><strong lang="ar">«اللَّهُمَّ إِنِّی أَسْأَلُکَ بِیَقِینٍ لَا شَکَّ فِیهِ أَنْ ...</strong>
 <div id="entry">«خدایا! با یقینی کامل و بی‌تردید از تو می‌خواهم که <bdi dir="rtl" id="wish" contenteditable="plaintext-only" role="textbox" aria-label="حاجت دلتان" aria-multiline="true" spellcheck="false"></bdi></div>
 <strong lang="ar">فَإِنَّکَ عَلَى کُلِّ شَیْءٍ قَدِیرٌ.»</strong>چرا که تو بر هر کاری توانایی.»<button id="last" style="display:block;margin:1em auto 0">مرحله پایانی</button></article>
-<article id="schoolPage" hidden><div class="panel"><h1>پایان دعا و مهر اجابت (صلوات پایانی)</h1><strong lang="ar">«وَ صَلَّى اللَّهُ عَلَى مُحَمَّدٍ وَ آلِهِ الطَّاهِرِینَ.»</strong><div class="aqua">«و درود خدا بر محمد و خاندان پاک او باد.»</div>
-<div class="appeal"><b>«می‌گویند دعای دل‌های پاک، زودتر به آسمان می‌رسد…</b><p>برای گشایش در کارها و تسریع در استجابت حاجاتتان، می‌توانید با دستان سخاوتمند خود، حامی آموزش کودکان معصوم در مدرسه اوتیسم نور ۳ (یاور) باشید.</p><b>هر سهم کوچک، دنیای بزرگی برای آن‌ها می‌سازد.»</b></div>
-<address>مدرسه استثنایی اوتیسم نور ۳ (یاور)<br>مدیریت سرکار خانم معصومه ابراهیم پوررزاز<br>شماره کارت<br><bdi id="card" dir="ltr">6280231569076465</bdi><br><button data-copy="card">کپی شماره کارت</button><br>شماره شبا<br><bdi id="iban" dir="ltr">IR390140040000710122526712</bdi><br><button data-copy="iban">کپی شماره شبا</button><br>شماره تماس مدیر: <a dir="ltr" href="tel:09166222107">09166222107</a><p>نشانی مدرسه: خوزستان، اهواز، کیانشهر، بلوار ایثار، خیابان شهادت، مدرسه استثنایی نور (شیفت ظهر: نور ۳)</p></address><small id="credit">ساخته شده با عشق توسط ندا نوروزی</small></div></article>
+<article id="schoolPage" hidden><h1>پایان دعا و مهر اجابت</h1><strong lang="ar">وَ صَلَّى اللَّهُ عَلَى مُحَمَّدٍ وَ آلِهِ الطَّاهِرِینَ</strong>
+<div class="appeal">با هر هدیه، سهمی در آموزش کودکان مدرسه اوتیسم نور ۳ (یاور) داشته باشید.</div>
+<address><div class="bank">کارت <bdi id="card" dir="ltr">6280231569076465</bdi><button aria-label="کپی شماره کارت" data-copy="card">کپی</button></div>
+<div class="bank">شبا <bdi id="iban" dir="ltr">IR390140040000710122526712</bdi><button aria-label="کپی شماره شبا" data-copy="iban">کپی</button></div><div id="copyStatus" role="status"></div>مدیر: معصومه ابراهیم پوررزاز · <a dir="ltr" href="tel:09166222107">09166222107</a><br>اهواز، کیانشهر، بلوار ایثار، خیابان شهادت، مدرسه نور (شیفت ظهر)</address><small id="credit">ساخته شده با عشق توسط ندا نوروزی</small></article>
 </div></div><div id="verse"></div><div id="bar"><button id="back">بازگشت</button><button id="pause">مکث</button><button id="sound">قطع موسیقی</button><button id="full" aria-label="تمام صفحه">⛶</button></div>
 <div id="note" role="status"></div><div id="end" hidden><p id="result"></p><button id="again">پخش دوباره</button></div></section></main>
 <script>
@@ -62,7 +66,7 @@ function resetClosing(){clearTimeout(timer);closing.hidden=true;closing.classNam
 function prayer(n){
  if(n===3){prayers.hidden=true;$('sheet').hidden=false;$('pages').scrollTop=0;timer=setTimeout(()=>wish.focus({preventScroll:true}),1750);return}
  Array.from(prayers.children).forEach((el,j)=>el.hidden=j!==n);prayers.hidden=false;prayers.className='';$('pages').scrollTop=0;
- timer=setTimeout(()=>{prayers.className='fade';timer=setTimeout(()=>prayer(n+1),930)},n?5900:5000)
+ timer=setTimeout(()=>{prayers.className='fade';timer=setTimeout(()=>prayer(n+1),930)},10000)
 }
 function closingTime(){index=-1;verse.replaceChildren();$('note').textContent='';$('pause').hidden=true;closing.hidden=false;prayer(0)}
 if(!wish.isContentEditable)wish.contentEditable='true';
@@ -98,7 +102,7 @@ document.querySelectorAll('[data-copy]').forEach(btn=>{
    const selection=window.getSelection(),range=document.createRange();range.selectNodeContents(number);selection.removeAllRanges();selection.addRange(range);
    try{ok=document.execCommand('copy')}catch{}if(ok)selection.removeAllRanges();
   }
-  btn.textContent=ok?'✓ کپی شد':'برای کپی، انگشتتان را روی شماره نگه دارید';clearTimeout(reset);reset=setTimeout(()=>btn.textContent=label,ok?2000:5000);
+  $('copyStatus').textContent=ok?'':'برای کپی، انگشتتان را روی شماره نگه دارید';btn.textContent=ok?'✓':label;clearTimeout(reset);reset=setTimeout(()=>btn.textContent=label,ok?2000:5000);
  };
 });
 </script></body></html>
